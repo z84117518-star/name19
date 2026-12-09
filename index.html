@@ -1,0 +1,3315 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA — Your Community. Your Space. Your World.</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Remix Icons for crisp SaaS/Discord style iconography -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM (DARK & LIGHT)
+       ========================================================================== */
+    :root {
+      --bg-main: #0B0D14;
+      --bg-secondary: #111522;
+      --bg-sidebar: #151927;
+      --bg-card: #1B2030;
+      --bg-card-hover: #23293D;
+      --bg-input: #0E111B;
+      --accent-primary: #8B5CF6;
+      --accent-primary-hover: #7C3AED;
+      --accent-secondary: #38BDF8;
+      --accent-gradient: linear-gradient(135deg, #8B5CF6 0%, #38BDF8 100%);
+      --accent-glow: 0 0 28px rgba(139, 92, 246, 0.35);
+      --status-success: #22C55E;
+      --status-warning: #F59E0B;
+      --status-danger: #EF4444;
+      --status-offline: #64748B;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border-subtle: rgba(248, 250, 252, 0.08);
+      --border-strong: rgba(248, 250, 252, 0.16);
+      --glass-bg: rgba(21, 25, 39, 0.82);
+      --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.5);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --chat-font-size: 15px;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #F8FAFC;
+      --bg-secondary: #F1F5F9;
+      --bg-sidebar: #E2E8F0;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F1F5F9;
+      --bg-input: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --glass-bg: rgba(255, 255, 255, 0.86);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.5); }
+
+    /* ==========================================================================
+       2. UTILITY CLASSES & ANIMATIONS
+       ========================================================================== */
+    .hidden { display: none !important; }
+    .gradient-text {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(139, 92, 246, 0.35);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 6px 26px rgba(139, 92, 246, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--status-danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background: var(--status-danger);
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: var(--radius-sm); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       3. LANDING PAGE STYLES
+       ========================================================================== */
+    #landing-view {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12), transparent 38%),
+        var(--bg-main);
+    }
+
+    .landing-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: var(--glass-bg);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 19px;
+      box-shadow: var(--accent-glow);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: inherit;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .hero-section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 72px 24px 56px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #C4B5FD;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    [data-theme="light"] .hero-pill { color: #6D28D9; }
+    .hero-title {
+      font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      margin-bottom: 18px;
+    }
+    .hero-subtitle {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    /* Animated Live Chat Preview Card on Landing */
+    .hero-preview-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg), var(--accent-glow);
+      overflow: hidden;
+      animation: fadeSlideUp 0.6s ease;
+    }
+    .preview-header {
+      padding: 14px 18px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .preview-chat-feed {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 290px;
+    }
+    .preview-msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: fadeSlideUp 0.35s ease;
+    }
+    .preview-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .preview-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      border-radius: 4px 14px 14px 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      max-width: 85%;
+    }
+
+    /* Landing Sections */
+    .section-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 44px;
+    }
+    .section-head h2 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-head p { color: var(--text-secondary); font-size: 16px; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .stat-item { text-align: center; }
+    .stat-num { font-size: 30px; font-weight: 800; color: var(--text-primary); }
+    .stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-primary);
+    }
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--accent-primary);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      text-align: left;
+    }
+    .faq-a {
+      padding: 0 20px 18px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* ==========================================================================
+       4. AUTHENTICATION VIEW
+       ========================================================================== */
+    #auth-view {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.2), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.16), transparent 45%),
+        var(--bg-main);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlideUp 0.35s ease;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus { border-color: var(--accent-primary); }
+    .eye-toggle {
+      position: absolute;
+      right: 12px;
+      color: var(--text-secondary);
+      font-size: 18px;
+    }
+    .strength-meter {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--bg-input);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .demo-security-banner {
+      margin-top: 18px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       5. MAIN 4-COLUMN DASHBOARD LAYOUT
+       ========================================================================== */
+    #app-view {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 74px 256px 1fr 248px;
+      overflow: hidden;
+      background: var(--bg-main);
+    }
+
+    /* 5.1 Server Sidebar */
+    .server-sidebar {
+      background: var(--bg-main);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 10px;
+      z-index: 30;
+    }
+    .server-pill-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .server-pill-wrap::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 0;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent-primary);
+      transition: height 0.2s ease;
+    }
+    .server-pill-wrap.active::before { height: 32px; }
+    .server-pill-wrap:hover::before { height: 18px; }
+
+    .server-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-primary);
+      transition: border-radius 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+    .server-icon:hover, .server-pill-wrap.active .server-icon {
+      border-radius: 14px;
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+    }
+    .server-icon.action-btn {
+      color: var(--status-success);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .server-icon.action-btn:hover {
+      background: var(--status-success);
+      color: #fff;
+    }
+    .sidebar-divider {
+      width: 32px;
+      height: 2px;
+      background: var(--border-subtle);
+      border-radius: 2px;
+    }
+    .server-list-scroll {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+
+    /* 5.2 Channel Sidebar */
+    .channel-sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .server-header {
+      height: 56px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+      position: relative;
+    }
+    .server-dropdown-menu {
+      position: absolute;
+      top: 52px;
+      left: 12px;
+      right: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      box-shadow: var(--shadow-lg);
+      z-index: 40;
+    }
+    .dropdown-item {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+    }
+    .dropdown-item:hover { background: var(--accent-primary); color: #fff; }
+    .dropdown-item.danger { color: var(--status-danger); }
+    .dropdown-item.danger:hover { background: var(--status-danger); color: #fff; }
+
+    .channel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 10px;
+    }
+    .channel-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .channel-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .channel-item:hover {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-primary);
+    }
+    .channel-item.active {
+      background: rgba(139, 92, 246, 0.18);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .channel-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .channel-actions {
+      display: none;
+      gap: 4px;
+    }
+    .channel-item:hover .channel-actions { display: flex; }
+
+    /* Voice Connection Dock */
+    .voice-dock {
+      background: rgba(34, 197, 94, 0.1);
+      border-top: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 10px 12px;
+    }
+    .voice-dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    /* User Control Bar at bottom of Channel Sidebar */
+    .user-control-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .avatar-box {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-secondary);
+    }
+    .status-online { background: var(--status-success); }
+    .status-idle { background: var(--status-warning); }
+    .status-dnd { background: var(--status-danger); }
+    .status-offline { background: var(--status-offline); }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      font-size: 17px;
+    }
+    .icon-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+    .icon-btn.active-danger { color: var(--status-danger); background: rgba(239, 68, 68, 0.14); }
+
+    /* 5.3 Main Center Area (Chat / Friends / Explore / Profile / Settings) */
+    .main-stage {
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+      position: relative;
+    }
+    .stage-header {
+      height: 56px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-secondary);
+      flex-shrink: 0;
+    }
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .channel-desc-pill {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding-left: 10px;
+      border-left: 1px solid var(--border-strong);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 185px;
+    }
+    .search-box input {
+      background: none;
+      border: none;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    /* Demo Notice Strip */
+    .demo-strip {
+      background: rgba(139, 92, 246, 0.1);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+      padding: 6px 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Voice Stage Panel */
+    .voice-stage {
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.12) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .voice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .voice-participant-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .voice-participant-card.speaking {
+      border-color: var(--status-success);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+    }
+    .voice-avatar-lg {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .voice-participant-card.speaking .voice-avatar-lg {
+      animation: pulseRing 1.6s infinite;
+    }
+    .voice-controls-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .vc-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+    }
+    .vc-btn:hover { background: var(--bg-card-hover); }
+    .vc-btn.active { background: var(--accent-primary); color: #fff; border-color: transparent; }
+    .vc-btn.hangup { background: var(--status-danger); color: #fff; border-color: transparent; }
+
+    /* Message Feed */
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .message-row {
+      display: flex;
+      gap: 14px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      position: relative;
+      animation: fadeSlideUp 0.22s ease;
+    }
+    .message-row:hover { background: rgba(148, 163, 184, 0.06); }
+    .message-row.pinned-highlight {
+      border-left: 3px solid var(--status-warning);
+      background: rgba(245, 158, 11, 0.06);
+    }
+    .msg-body { flex: 1; min-width: 0; }
+    .msg-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .msg-author { font-weight: 700; font-size: 14.5px; }
+    .role-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .role-Owner { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+    .role-Administrator { background: rgba(139, 92, 246, 0.2); color: #C4B5FD; }
+    .role-Moderator { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; }
+    .role-Member { background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); }
+
+    .msg-time { font-size: 11.5px; color: var(--text-muted); }
+    .msg-text {
+      font-size: var(--chat-font-size);
+      line-height: 1.5;
+      color: var(--text-primary);
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    .reply-quote {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(148, 163, 184, 0.08);
+      border-left: 2px solid var(--accent-primary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .reaction-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+    .reaction-chip.reacted {
+      border-color: var(--accent-primary);
+      background: rgba(139, 92, 246, 0.18);
+    }
+    .msg-hover-toolbar {
+      position: absolute;
+      top: -14px;
+      right: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      display: none;
+      gap: 2px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      z-index: 15;
+    }
+    .message-row:hover .msg-hover-toolbar { display: flex; }
+
+    /* Typing Indicator */
+    .typing-bar {
+      padding: 4px 22px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 24px;
+    }
+    .dots-anim span {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+      animation: bounceDot 1.3s infinite ease-in-out both;
+    }
+    .dots-anim span:nth-child(2) { animation-delay: 0.16s; }
+    .dots-anim span:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Message Composer */
+    .composer-wrap {
+      padding: 12px 20px 18px;
+      background: var(--bg-secondary);
+    }
+    .replying-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-bottom: none;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .composer-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      position: relative;
+    }
+    .composer-box.has-reply { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+    .composer-textarea {
+      flex: 1;
+      background: none;
+      border: none;
+      resize: none;
+      max-height: 120px;
+      min-height: 24px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      padding: 4px 0;
+    }
+    .emoji-popover {
+      position: absolute;
+      bottom: 58px;
+      right: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      box-shadow: var(--shadow-lg);
+      z-index: 35;
+    }
+    .emoji-btn {
+      font-size: 20px;
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .emoji-btn:hover { background: var(--bg-card-hover); }
+
+    /* 5.4 Member Sidebar */
+    .member-sidebar {
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border-subtle);
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+    .member-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 12px 8px 8px;
+    }
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      gap: 8px;
+    }
+    .member-row:hover { background: rgba(148, 163, 184, 0.08); }
+    .member-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* ==========================================================================
+       6. SUB-VIEWS INSIDE MAIN STAGE (EXPLORE, FRIENDS, PROFILE, SETTINGS)
+       ========================================================================== */
+    .subview-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .community-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .community-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-primary);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 22px;
+    }
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .pill-btn.active, .pill-btn:hover {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    /* Profile Banner & XP */
+    .profile-banner {
+      height: 150px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      background: linear-gradient(120deg, #8B5CF6, #38BDF8, #EC4899);
+    }
+    .profile-card-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .xp-track {
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .xp-fill {
+      height: 100%;
+      background: var(--accent-gradient);
+    }
+
+    /* ==========================================================================
+       7. MODALS, NOTIFICATION POPOVER & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.72);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlideUp 0.22s ease;
+    }
+    .notif-popover {
+      position: absolute;
+      top: 56px;
+      right: 20px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      overflow: hidden;
+    }
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE DESIGN (TABLET & MOBILE)
+       ========================================================================== */
+    .mobile-only { display: none; }
+
+    @media (max-width: 1120px) {
+      #app-view { grid-template-columns: 70px 236px 1fr; }
+      .member-sidebar {
+        position: fixed;
+        top: 56px;
+        right: 0;
+        bottom: 0;
+        width: 250px;
+        z-index: 45;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+      }
+      .member-sidebar.mobile-open { transform: translateX(0); }
+      .mobile-member-toggle { display: inline-grid !important; }
+    }
+
+    @media (max-width: 860px) {
+      .hero-section { grid-template-columns: 1fr; padding-top: 40px; }
+      .stats-bar, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      #app-view { grid-template-columns: 1fr; }
+      .mobile-only { display: inline-grid; }
+      .server-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 72px;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+      }
+      .channel-sidebar {
+        position: fixed;
+        top: 0;
+        left: 72px;
+        bottom: 0;
+        width: 248px;
+        z-index: 30;
+        transform: translateX(-330px);
+        transition: transform 0.25s ease;
+      }
+      body.mobile-nav-open .server-sidebar { transform: translateX(0); }
+      body.mobile-nav-open .channel-sidebar { transform: translateX(0); }
+      .channel-desc-pill, .search-box { display: none; }
+      .stats-bar, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       VIEW 1: LANDING PAGE
+       ======================================================================== -->
+  <div id="landing-view">
+    <header class="landing-nav">
+      <div class="nav-container">
+        <div class="brand-logo">
+          <div class="brand-badge"><i class="ri-planet-fill"></i></div>
+          <span>NEXORA</span>
+        </div>
+        <nav class="nav-links">
+          <a href="#features">Imkoniyatlar</a>
+          <a href="#communities">Jamoalar</a>
+          <a href="#testimonials">Fikrlar</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Mavzuni almashtirish">
+            <i class="ri-contrast-2-line"></i>
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="Router.go('auth', 'login')">Kirish</button>
+          <button class="btn btn-primary btn-sm" onclick="Router.go('auth', 'register')">Ro‘yxatdan o‘tish</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div>
+        <div class="hero-pill">
+          <i class="ri-sparkling-2-fill"></i>
+          <span>NEXORA 2.0 — Yangi avlod hamjamiyat platformasi</span>
+        </div>
+        <h1 class="hero-title">
+          Your Community.<br>
+          <span class="gradient-text">Your Space. Your World.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Cheklovlarsiz bog‘laning, muloqot qiling, hamkorlik qiling va o‘z jamoangizni quring. Tezkor kanallar, ovozli xonalar va zamonaviy boshqaruv bir joyda.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="App.quickDemoEnter()">
+            <i class="ri-rocket-2-fill"></i> Get Started (Jonli Demo)
+          </button>
+          <button class="btn btn-secondary" onclick="App.quickDemoEnter('explore')">
+            <i class="ri-compass-3-line"></i> Explore Communities
+          </button>
+        </div>
+        <div style="display:flex; gap:20px; font-size:13px; color:var(--text-secondary);">
+          <span><i class="ri-checkbox-circle-fill" style="color:var(--status-success);"></i> 100% Bepul start</span>
+          <span><i class="ri-shield-check-fill" style="color:var(--accent-secondary);"></i> Dark & Light UI</span>
+          <span><i class="ri-voiceprint-fill" style="color:var(--accent-primary);"></i> Ovozli xonalar</span>
+        </div>
+      </div>
+
+      <!-- Live Animated Chat Preview -->
+      <div class="hero-preview-card">
+        <div class="preview-header">
+          <div class="window-dots">
+            <span style="background:#EF4444;"></span>
+            <span style="background:#F59E0B;"></span>
+            <span style="background:#22C55E;"></span>
+          </div>
+          <span style="font-size:12.5px; font-weight:600; color:var(--text-secondary);">
+            <i class="ri-hashtag"></i> developers-hub • 1,428 online
+          </span>
+          <span style="font-size:11px; color:var(--status-success); font-weight:600;">● LIVE</span>
+        </div>
+        <div class="preview-chat-feed" id="landing-live-feed"></div>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="section-wrap" style="padding-top:16px;">
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-num gradient-text">2.4M+</div>
+          <div class="stat-label">Faol foydalanuvchilar</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">48,000+</div>
+          <div class="stat-label">Ochiq jamoalar</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">99.98%</div>
+          <div class="stat-label">Platforma barqarorligi</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">&lt;18ms</div>
+          <div class="stat-label">Xabar yetkazish tezligi</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Showcase -->
+    <section id="features" class="section-wrap">
+      <div class="section-head">
+        <h2>Nima uchun aynan NEXORA?</h2>
+        <p>Discord tezligi, Slack tartibi va Linear estetikasi bitta platformada birlashtirilgan.</p>
+      </div>
+      <div class="grid-3">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="ri-chat-smile-3-fill"></i></div>
+          <h3 style="margin-bottom:8px;">Aqlli Kanallar va Threadlar</h3>
+          <p style="color:var(--text-secondary); font-size:14px; line-height:1.6;">
+            Matnli, ovozli va e'lonlar kanallari orqali har bir mavzuni tartibli saqlang. Javoblar, reaksiyalar va qadalgan xabarlar.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="color:var(--accent-secondary); background:rgba(56,189,248,0.15);"><i class="ri-mic-2-fill"></i></div>
+          <h3 style="margin-bottom:8px;">Kristall Tiniq Ovozli Xonalar</h3>
+          <p style="color:var(--text-secondary); font-size:14px; line-height:1.6;">
+            Bir tugma bilan ovozli xonaga qo‘shiling, ekran ulashing va jamoangiz bilan real vaqtda muhokama olib boring.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="color:var(--status-success); background:rgba(34,197,94,0.15);"><i class="ri-shield-user-fill"></i></div>
+          <h3 style="margin-bottom:8px;">Rollar va Moderatsiya</h3>
+          <p style="color:var(--text-secondary); font-size:14px; line-height:1.6;">
+            Owner, Administrator, Moderator va Member rollari orqali jamoa xavfsizligini to‘liq nazorat qiling.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Showcase -->
+    <section id="communities" class="section-wrap">
+      <div class="section-head">
+        <h2>Mashhur Jamoalarni Kashf Eting</h2>
+        <p>O‘zingizga mos yo‘nalishni tanlang va hoziroq suhbatga qo‘shiling.</p>
+      </div>
+      <div class="grid-3" id="landing-communities-grid"></div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="section-wrap">
+      <div class="section-head">
+        <h2>Jamoa yetakchilari fikri</h2>
+      </div>
+      <div class="grid-3">
+        <div class="feature-card">
+          <p style="font-size:14px; line-height:1.6; color:var(--text-secondary); margin-bottom:16px;">
+            "NEXORA bizning 12,000 kishilik dasturchilar hamjamiyatimizni boshqarishni 3 barobar osonlashtirdi. Interfeys juda yengil va zamonaviy."
+          </p>
+          <div style="font-weight:700; font-size:14px;">Azizbek Karimov — TechLead UZ</div>
+        </div>
+        <div class="feature-card">
+          <p style="font-size:14px; line-height:1.6; color:var(--text-secondary); margin-bottom:16px;">
+            "Ovozli xonalar va o‘yin turnirlarini tashkil qilish uchun eng qulay joy. Dark mode dizayni ko‘zni charchatmaydi."
+          </p>
+          <div style="font-weight:700; font-size:14px;">Madina Rustamova — ProGamer Hub</div>
+        </div>
+        <div class="feature-card">
+          <p style="font-size:14px; line-height:1.6; color:var(--text-secondary); margin-bottom:16px;">
+            "Talabalar bilan birga dars qilish va loyihalar ustida ishlash uchun Study Together serverini NEXORA’da ochdik."
+          </p>
+          <div style="font-weight:700; font-size:14px;">Sardor Alimov — EduSpace</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-wrap">
+      <div class="section-head">
+        <h2>Ko‘p beriladigan savollar (FAQ)</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>NEXORA platformasidan foydalanish bepulmi?</span>
+            <i class="ri-arrow-down-s-line"></i>
+          </button>
+          <div class="faq-a">Ha! O‘z serveringizni yaratish, cheksiz matnli va ovozli kanallar ochish hamda do‘stlar bilan muloqot qilish mutlaqo bepul.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>Ushbu versiyada ma'lumotlar qayerda saqlanadi?</span>
+            <i class="ri-arrow-down-s-line"></i>
+          </button>
+          <div class="faq-a">Ushbu frontend prototipda barcha xabarlar, serverlar, do‘stlar va sozlamalar brauzeringizning localStorage xotirasida saqlanadi. Real ko‘p foydalanuvchili sinxronizatsiya uchun WebSocket va REST API backend ulash nuqtalari tayyorlangan.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>Mobil qurilmalarda ham ishlaydimi?</span>
+            <i class="ri-arrow-down-s-line"></i>
+          </button>
+          <div class="faq-a">Albatta! NEXORA to‘liq moslashuvchan (responsive) dizaynga ega bo‘lib, telefon, planshet va kompyuter ekranlariga avtomatik moslashadi.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid var(--border-subtle); padding:28px 24px; text-align:center; color:var(--text-secondary); font-size:13.5px;">
+      <div style="max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div class="brand-logo" style="font-size:16px;">
+          <div class="brand-badge" style="width:28px; height:28px; font-size:14px;"><i class="ri-planet-fill"></i></div>
+          <span>NEXORA</span>
+        </div>
+        <div>© 2026 NEXORA Platform. Barcha huquqlar himoyalangan.</div>
+        <div>Your Community. Your Space. Your World.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       VIEW 2: AUTHENTICATION (LOGIN / REGISTER / FORGOT PASSWORD)
+       ======================================================================== -->
+  <div id="auth-view" class="hidden">
+    <div class="auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:22px;">
+        <div class="brand-logo" style="cursor:pointer;" onclick="Router.go('landing')">
+          <div class="brand-badge"><i class="ri-planet-fill"></i></div>
+          <span>NEXORA</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="Router.go('landing')">
+          <i class="ri-arrow-left-line"></i> Bosh sahifa
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="Auth.handleLogin(event)">
+        <h2 style="font-size:22px; margin-bottom:6px;">Xush kelibsiz!</h2>
+        <p style="color:var(--text-secondary); font-size:13.5px; margin-bottom:20px;">NEXORA hisobingizga kiring yoki tezkor demo tugmasini bosing.</p>
+        <div class="form-group">
+          <label class="form-label">Email manzil</label>
+          <input type="email" id="login-email" class="form-input" value="alex@nexora.io" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Parol</label>
+          <div class="input-wrap">
+            <input type="password" id="login-password" class="form-input" value="Nexora@2026" required />
+            <button type="button" class="eye-toggle" onclick="Auth.togglePassword('login-password', this)"><i class="ri-eye-line"></i></button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:18px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" checked /> Meni eslab qol
+          </label>
+          <a href="#" style="color:var(--accent-secondary); text-decoration:none;" onclick="Auth.switchMode('forgot'); return false;">Parolni unutdingizmi?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Kirish</button>
+        <p style="text-align:center; font-size:13px; color:var(--text-secondary); margin-top:16px;">
+          Hisobingiz yo‘qmi? <a href="#" style="color:var(--accent-primary); font-weight:600;" onclick="Auth.switchMode('register'); return false;">Ro‘yxatdan o‘tish</a>
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="hidden" onsubmit="Auth.handleRegister(event)">
+        <h2 style="font-size:22px; margin-bottom:6px;">Yangi hisob yaratish</h2>
+        <p style="color:var(--text-secondary); font-size:13.5px; margin-bottom:20px;">NEXORA hamjamiyatiga qo‘shiling.</p>
+        <div class="form-group">
+          <label class="form-label">Foydalanuvchi nomi (Username)</label>
+          <input type="text" id="reg-username" class="form-input" placeholder="Masalan: JasurDev" required minlength="3" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email manzil</label>
+          <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Parol</label>
+          <div class="input-wrap">
+            <input type="password" id="reg-password" class="form-input" placeholder="Kamida 8 ta belgi" required minlength="6" oninput="Auth.checkStrength(this.value)" />
+            <button type="button" class="eye-toggle" onclick="Auth.togglePassword('reg-password', this)"><i class="ri-eye-line"></i></button>
+          </div>
+          <div class="strength-meter"><div id="strength-bar" class="strength-fill"></div></div>
+          <div id="strength-text" style="font-size:11.5px; color:var(--text-secondary); margin-top:4px;">Parol kuchi: kiritilmagan</div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Hisob yaratish</button>
+        <p style="text-align:center; font-size:13px; color:var(--text-secondary); margin-top:16px;">
+          Allaqachon hisobingiz bormi? <a href="#" style="color:var(--accent-primary); font-weight:600;" onclick="Auth.switchMode('login'); return false;">Kirish</a>
+        </p>
+      </form>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="forgot-form" class="hidden" onsubmit="Auth.handleForgot(event)">
+        <h2 style="font-size:22px; margin-bottom:6px;">Parolni tiklash</h2>
+        <p style="color:var(--text-secondary); font-size:13.5px; margin-bottom:20px;">Email manzilingizni kiriting, tiklash havolasini yuboramiz.</p>
+        <div class="form-group">
+          <label class="form-label">Email manzil</label>
+          <input type="email" id="forgot-email" class="form-input" placeholder="alex@nexora.io" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Tiklash havolasini yuborish</button>
+        <p style="text-align:center; font-size:13px; color:var(--text-secondary); margin-top:16px;">
+          <a href="#" style="color:var(--accent-secondary);" onclick="Auth.switchMode('login'); return false;">← Kirish sahifasiga qaytish</a>
+        </p>
+      </form>
+
+      <div class="demo-security-banner">
+        <i class="ri-information-line"></i> <strong>Frontend Demo Eslatmasi:</strong> Autentifikatsiya faqat namoyish uchun <code>localStorage</code> orqali ishlaydi. Production muhitda xavfsiz backend (JWT / HTTP-Only Cookies) ulanishi shart.
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VIEW 3: MAIN 4-COLUMN NEXORA DASHBOARD
+       ======================================================================== -->
+  <div id="app-view" class="hidden">
+    <!-- 1. SERVER SIDEBAR -->
+    <aside class="server-sidebar">
+      <div class="server-pill-wrap" id="nav-home-wrap">
+        <button class="server-icon" onclick="App.switchMainSection('friends')" title="Do‘stlar va Shaxsiy Xabarlar (DM)">
+          <i class="ri-planet-fill"></i>
+        </button>
+      </div>
+      <div class="sidebar-divider"></div>
+
+      <div class="server-list-scroll" id="server-list-container"></div>
+
+      <div class="sidebar-divider"></div>
+      <button class="server-icon action-btn" onclick="Modals.openCreateServer()" title="Yangi server yaratish">
+        <i class="ri-add-line"></i>
+      </button>
+      <button class="server-icon" id="nav-explore-btn" onclick="App.switchMainSection('explore')" title="Jamoalarni kashf etish (Explore)">
+        <i class="ri-compass-3-fill"></i>
+      </button>
+      <button class="server-icon" onclick="Router.go('landing')" title="Landing sahifaga qaytish">
+        <i class="ri-home-4-line"></i>
+      </button>
+    </aside>
+
+    <!-- 2. CHANNEL SIDEBAR -->
+    <aside class="channel-sidebar">
+      <div class="server-header" id="channel-sidebar-header">
+        <span id="current-server-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">NEXORA Hub</span>
+        <button class="icon-btn" id="server-menu-btn" onclick="Servers.toggleDropdown()" title="Server menyusi">
+          <i class="ri-arrow-down-s-line"></i>
+        </button>
+        <div id="server-dropdown" class="server-dropdown-menu hidden">
+          <button class="dropdown-item" onclick="Modals.openCreateChannel()">
+            <span>Kanal yaratish</span> <i class="ri-add-circle-line"></i>
+          </button>
+          <button class="dropdown-item" onclick="App.switchMainSection('settings')">
+            <span>Server va Profil sozlamalari</span> <i class="ri-settings-3-line"></i>
+          </button>
+          <button class="dropdown-item danger" onclick="Servers.leaveCurrentServer()">
+            <span>Serverdan chiqish</span> <i class="ri-logout-box-r-line"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="channel-scroll" id="channel-list-container"></div>
+
+      <!-- Active Voice Room Dock (Visible when connected to a voice channel) -->
+      <div id="voice-dock" class="voice-dock hidden">
+        <div class="voice-dock-top">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--status-success); display:flex; align-items:center; gap:5px;">
+              <i class="ri-signal-wifi-fill"></i> Ovozli aloqa ulandi
+            </div>
+            <div id="voice-dock-channel" style="font-size:11.5px; color:var(--text-secondary);">General Voice</div>
+          </div>
+          <button class="icon-btn active-danger" onclick="Voice.leave()" title="Ovozli xonadan chiqish">
+            <i class="ri-phone-off-fill"></i>
+          </button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Voice.toggleMute()">
+            <i id="dock-mute-icon" class="ri-mic-line"></i> <span id="dock-mute-text">Mute</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Voice.toggleDeafen()">
+            <i id="dock-deaf-icon" class="ri-headphone-line"></i> <span id="dock-deaf-text">Deafen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom User Profile & Controls -->
+      <div class="user-control-bar">
+        <div class="user-mini-profile" onclick="App.switchMainSection('profile')" title="Profilni ochish">
+          <div class="avatar-box" id="sidebar-user-avatar" style="background:var(--accent-gradient);">
+            AX
+            <span class="status-dot status-online" id="sidebar-user-status-dot"></span>
+          </div>
+          <div style="min-width:0;">
+            <div id="sidebar-user-name" style="font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">AlexNexora</div>
+            <div id="sidebar-user-tag" style="font-size:11px; color:var(--text-secondary);">Lvl 14 • Online</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:2px;">
+          <button class="icon-btn" id="btn-global-mute" onclick="Voice.toggleMute()" title="Mikrofon">
+            <i class="ri-mic-line"></i>
+          </button>
+          <button class="icon-btn" onclick="App.switchMainSection('settings')" title="Sozlamalar">
+            <i class="ri-settings-4-line"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3. MAIN CENTER STAGE -->
+    <main class="main-stage">
+      <!-- Top Header -->
+      <header class="stage-header">
+        <div class="stage-title-group">
+          <button class="icon-btn mobile-only" onclick="document.body.classList.toggle('mobile-nav-open')" title="Menyu">
+            <i class="ri-menu-2-line"></i>
+          </button>
+          <i id="stage-header-icon" class="ri-hashtag" style="color:var(--text-secondary); font-size:20px;"></i>
+          <h2 id="stage-header-title" style="font-size:16px; font-weight:700; white-space:nowrap;">general</h2>
+          <span id="stage-header-desc" class="channel-desc-pill">Umumiy suhbat va g‘oyalar almashinuvi</span>
+        </div>
+
+        <div class="stage-toolbar">
+          <div class="search-box" id="chat-search-wrap">
+            <i class="ri-search-line" style="color:var(--text-muted); font-size:14px;"></i>
+            <input type="text" id="chat-search-input" placeholder="Xabarlarni qidirish..." oninput="Chat.setSearch(this.value)" />
+          </div>
+          <button class="icon-btn" id="btn-toggle-pins" onclick="Chat.togglePinsFilter()" title="Qadalgan xabarlar (Pinned)">
+            <i class="ri-pushpin-line"></i>
+          </button>
+          <button class="icon-btn" style="position:relative;" onclick="Notifications.togglePanel()" title="Bildirishnomalar">
+            <i class="ri-notification-3-line"></i>
+            <span id="notif-badge" style="position:absolute; top:4px; right:4px; width:8px; height:8px; border-radius:50%; background:var(--status-danger);"></span>
+          </button>
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Dark / Light mavzu">
+            <i class="ri-contrast-2-line"></i>
+          </button>
+          <button class="icon-btn mobile-member-toggle" style="display:none;" onclick="document.querySelector('.member-sidebar').classList.toggle('mobile-open')" title="A'zolar">
+            <i class="ri-group-line"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Persistence Info Bar -->
+      <div class="demo-strip" id="demo-info-strip">
+        <span><i class="ri-database-2-line"></i> Frontend Demo: Xabarlar brauzer <code>localStorage</code> xotirasida saqlanadi (qurilmalararo sinxronizatsiya uchun WebSocket backend ulanishi tayyor).</span>
+        <button style="color:var(--accent-secondary); font-weight:600; white-space:nowrap;" onclick="Chat.simulateIncomingMessage()">+ Demo javob olish</button>
+      </div>
+
+      <!-- A) CHAT & VOICE SECTION -->
+      <section id="section-chat" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+        <!-- Interactive Voice Room Panel (shown when voice channel active) -->
+        <div id="voice-room-panel" class="voice-stage hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <span style="font-size:12px; font-weight:700; color:var(--status-success); text-transform:uppercase;">● Jonli Ovozli Xona (WebRTC UI Simulyatsiya)</span>
+              <h3 id="voice-room-title" style="font-size:18px; margin-top:2px;">Lounge Voice</h3>
+            </div>
+            <span style="font-size:12px; color:var(--text-secondary);">Real ovoz uzatish uchun WebRTC signaling server ulanadi</span>
+          </div>
+          <div class="voice-grid" id="voice-participants-grid"></div>
+          <div class="voice-controls-row">
+            <button class="vc-btn" id="vc-mute-btn" onclick="Voice.toggleMute()" title="Mikrofon"><i class="ri-mic-line"></i></button>
+            <button class="vc-btn" id="vc-deaf-btn" onclick="Voice.toggleDeafen()" title="Ovozni o‘chirish (Deafen)"><i class="ri-headphone-line"></i></button>
+            <button class="vc-btn" id="vc-video-btn" onclick="Voice.toggleVideo()" title="Kamera"><i class="ri-vidicon-line"></i></button>
+            <button class="vc-btn" id="vc-screen-btn" onclick="Voice.toggleScreen()" title="Ekran ulashish"><i class="ri-macbook-line"></i></button>
+            <button class="vc-btn hangup" onclick="Voice.leave()" title="Chiqish"><i class="ri-phone-off-fill"></i></button>
+          </div>
+        </div>
+
+        <!-- Messages List -->
+        <div class="messages-container" id="messages-feed"></div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-bar" id="typing-indicator"></div>
+
+        <!-- Message Composer -->
+        <div class="composer-wrap">
+          <div id="reply-banner" class="replying-banner hidden">
+            <span><i class="ri-reply-line"></i> Javob berilmoqda: <strong id="reply-target-user">User</strong></span>
+            <button onclick="Chat.cancelReply()"><i class="ri-close-line"></i></button>
+          </div>
+          <div class="composer-box" id="composer-box">
+            <button type="button" class="icon-btn" onclick="Chat.attachDemoFile()" title="Fayl biriktirish">
+              <i class="ri-add-circle-fill" style="font-size:20px;"></i>
+            </button>
+            <textarea id="message-input" class="composer-textarea" rows="1" placeholder="Xabar yozing... (Enter — yuborish, Shift+Enter — yangi qator)" onkeydown="Chat.handleKeydown(event)" oninput="Chat.handleTyping()"></textarea>
+            <button type="button" class="icon-btn" onclick="Chat.toggleEmojiPicker()" title="Emoji">
+              <i class="ri-emotion-happy-line" style="font-size:20px;"></i>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="Chat.sendMessage()">
+              <i class="ri-send-plane-2-fill"></i>
+            </button>
+
+            <!-- Quick Emoji Picker -->
+            <div id="emoji-picker" class="emoji-popover hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- B) FRIENDS & DIRECT MESSAGES SECTION -->
+      <section id="section-friends" class="subview-scroll hidden">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+          <div>
+            <h2 style="font-size:22px;">Do‘stlar va Shaxsiy Xabarlar</h2>
+            <p style="color:var(--text-secondary); font-size:13.5px;">Do‘stlaringiz holatini kuzating, so‘rovlarni boshqaring yoki guruh chati oching.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="Modals.openGroupDM()"><i class="ri-chat-new-line"></i> Guruh chat yaratish</button>
+            <button class="btn btn-primary btn-sm" onclick="Modals.openAddFriend()"><i class="ri-user-add-line"></i> Do‘st qo‘shish</button>
+          </div>
+        </div>
+        <div class="filter-pills" id="friends-tabs">
+          <button class="pill-btn active" onclick="Friends.setTab('online', this)">Online</button>
+          <button class="pill-btn" onclick="Friends.setTab('all', this)">Barchasi</button>
+          <button class="pill-btn" onclick="Friends.setTab('pending', this)">Kutilayotgan so‘rovlar</button>
+        </div>
+        <div class="cards-grid" id="friends-grid"></div>
+      </section>
+
+      <!-- C) EXPLORE COMMUNITIES SECTION -->
+      <section id="section-explore" class="subview-scroll hidden">
+        <div style="background:var(--accent-gradient); border-radius:var(--radius-lg); padding:28px; color:#fff; margin-bottom:22px;">
+          <h2 style="font-size:24px; font-weight:800; margin-bottom:6px;">NEXORA Jamoalarini Kashf Eting</h2>
+          <p style="opacity:0.92; font-size:14px; margin-bottom:16px;">Dasturlash, o‘yinlar, musiqa, ta'lim va texnologiya olamidagi eng faol serverlar.</p>
+          <div style="max-width:440px; background:rgba(11,13,20,0.45); border-radius:var(--radius-md); padding:8px 14px; display:flex; align-items:center; gap:8px;">
+            <i class="ri-search-line"></i>
+            <input type="text" id="explore-search" placeholder="Jamoa nomi yoki kalit so‘z..." style="background:none; border:none; width:100%; color:#fff;" oninput="Explore.render()" />
+          </div>
+        </div>
+        <div class="filter-pills" id="explore-categories"></div>
+        <div class="cards-grid" id="explore-grid"></div>
+      </section>
+
+      <!-- D) USER PROFILE SECTION -->
+      <section id="section-profile" class="subview-scroll hidden">
+        <div class="profile-card-wrap">
+          <div class="profile-banner" id="profile-banner-preview"></div>
+          <div style="padding:0 26px 26px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-top:-42px; margin-bottom:20px;">
+              <div style="display:flex; align-items:flex-end; gap:16px;">
+                <div id="profile-avatar-lg" style="width:88px; height:88px; border-radius:22px; background:var(--accent-gradient); border:4px solid var(--bg-card); display:grid; place-items:center; font-size:30px; font-weight:800; color:#fff;">AX</div>
+                <div>
+                  <h2 id="profile-display-name" style="font-size:22px;">AlexNexora</h2>
+                  <div style="color:var(--text-secondary); font-size:13px;" id="profile-joined-date">A'zo bo‘lgan: 2025-yil, Yanvar</div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="App.switchMainSection('settings')">
+                <i class="ri-edit-box-line"></i> Profilni tahrirlash
+              </button>
+            </div>
+
+            <p id="profile-bio-text" style="font-size:14.5px; line-height:1.6; margin-bottom:20px;"></p>
+
+            <div style="background:var(--bg-secondary); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
+              <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:600;">
+                <span id="profile-level-label">Level 14 — Community Architect</span>
+                <span id="profile-xp-label" style="color:var(--accent-secondary);">2,840 / 3,000 XP</span>
+              </div>
+              <div class="xp-track"><div class="xp-fill" id="profile-xp-bar" style="width:88%;"></div></div>
+            </div>
+
+            <h4 style="font-size:13px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Yutuqlar (Badges)</h4>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <span class="pill-btn active"><i class="ri-vip-crown-fill"></i> Early Supporter</span>
+              <span class="pill-btn"><i class="ri-code-s-slash-line"></i> Open Source Contributor</span>
+              <span class="pill-btn"><i class="ri-fire-fill"></i> 30-Day Streak</span>
+              <span class="pill-btn"><i class="ri-shield-star-fill"></i> Verified Server Owner</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- E) SETTINGS SECTION -->
+      <section id="section-settings" class="subview-scroll hidden">
+        <div style="max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:20px;">
+          <h2>Platforma va Profil Sozlamalari</h2>
+
+          <div class="feature-card">
+            <h3 style="margin-bottom:14px;">1. Mening Hisobim va Profilim</h3>
+            <div class="form-group">
+              <label class="form-label">Foydalanuvchi nomi</label>
+              <input type="text" id="set-username" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Avatar qisqartmasi (2 harf yoki emoji)</label>
+              <input type="text" id="set-avatar" class="form-input" maxlength="2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Holat (Status)</label>
+              <select id="set-status" class="form-input">
+                <option value="online">🟢 Online</option>
+                <option value="idle">🟡 Band (Idle)</option>
+                <option value="dnd">🔴 Bezovta qilinmasin (DND)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bio (O‘zingiz haqingizda)</label>
+              <textarea id="set-bio" class="form-input" rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="Settings.saveProfile()">O‘zgarishlarni saqlash</button>
+          </div>
+
+          <div class="feature-card">
+            <h3 style="margin-bottom:14px;">2. Ko‘rinish (Appearance)</h3>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+              <div>
+                <div style="font-weight:600;">Ranglar mavzusi</div>
+                <div style="font-size:13px; color:var(--text-secondary);">Premium Dark yoki yorug‘ Light rejimini tanlang.</div>
+              </div>
+              <button class="btn btn-secondary" onclick="App.toggleTheme()">
+                <i class="ri-contrast-2-line"></i> Mavzuni almashtirish
+              </button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+              <div>
+                <div style="font-weight:600;">Chat shrift o‘lchami</div>
+                <div style="font-size:13px; color:var(--text-secondary);">Xabarlar o‘qilishini o‘zingizga moslang.</div>
+              </div>
+              <select id="set-font-size" class="form-input" style="width:160px;" onchange="Settings.changeFontSize(this.value)">
+                <option value="13px">Kichik (13px)</option>
+                <option value="15px" selected>Standart (15px)</option>
+                <option value="17px">Katta (17px)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <h3 style="margin-bottom:14px;">3. Maxfiylik, Bildirishnomalar va Demo Ma'lumotlar</h3>
+            <label style="display:flex; align-items:center; gap:10px; margin-bottom:12px; cursor:pointer;">
+              <input type="checkbox" id="set-notif-sound" checked onchange="Settings.saveToggles()" />
+              <span>Yangi xabarlar va eslatmalar (mentions) uchun bildirishnomalar</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; margin-bottom:18px; cursor:pointer;">
+              <input type="checkbox" id="set-dm-privacy" checked onchange="Settings.saveToggles()" />
+              <span>Server a'zolaridan shaxsiy xabar (DM) qabul qilish</span>
+            </label>
+            <button class="btn btn-danger btn-sm" onclick="App.resetDemoData()">
+              <i class="ri-refresh-line"></i> Demo ma'lumotlarni boshlang‘ich holatga qaytarish
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. MEMBER SIDEBAR -->
+    <aside class="member-sidebar" id="member-sidebar">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">JAMOA A'ZOLARI</span>
+        <span id="online-counter-badge" style="font-size:11px; color:var(--status-success); font-weight:700;">● 4 Online</span>
+      </div>
+      <div id="member-list-container"></div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       NOTIFICATION POPOVER & MODAL CONTAINER & TOAST STACK
+       ======================================================================== -->
+  <div id="notif-popover" class="notif-popover hidden">
+    <div style="padding:12px 16px; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:14px;">Bildirishnomalar</strong>
+      <button style="font-size:12px; color:var(--accent-secondary);" onclick="Notifications.markAllRead()">Barchasini o‘qilgan qilish</button>
+    </div>
+    <div id="notif-list" style="max-height:300px; overflow-y:auto;"></div>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop hidden" onclick="if(event.target===this) Modals.close()"></div>
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- ========================================================================
+       MODULAR VANILLA JAVASCRIPT ARCHITECTURE (ES6+)
+       ======================================================================== -->
+  <script>
+    /**
+     * 1. CENTRALIZED STATE STORE & SEED DATA
+     * Persistence via localStorage (Frontend Demo Adapter).
+     * Backend integration hooks marked clearly for REST API / WebSocket / WebRTC.
+     */
+    const STORAGE_KEY = 'nexora_platform_state_v1';
+
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      fontSize: '15px',
+      currentUser: {
+        id: 'u1',
+        username: 'AlexNexora',
+        email: 'alex@nexora.io',
+        avatar: 'AX',
+        status: 'online',
+        role: 'Owner',
+        bio: 'Full-Stack muhandis va NEXORA hamjamiyati asoschisi. Ochiq kodli loyihalar va AI texnologiyalari ishqibozi.',
+        joined: '2025-yil, Yanvar',
+        xp: 2840,
+        level: 14
+      },
+      activeSection: 'chat', // 'chat' | 'friends' | 'explore' | 'profile' | 'settings'
+      activeServerId: 'srv-dev',
+      activeChannelId: 'ch-dev-general',
+      voiceState: {
+        connected: false,
+        serverId: null,
+        channelId: null,
+        channelName: '',
+        muted: false,
+        deafened: false,
+        video: false,
+        screen: false
+      },
+      servers: [
+        {
+          id: 'srv-dev',
+          name: 'Developers Community',
+          icon: '💻',
+          category: 'Programming',
+          description: 'Frontend, Backend, AI va tizim arxitekturasi bo‘yicha dasturchilar klubi.',
+          membersCount: 14280,
+          joined: true,
+          channels: [
+            { id: 'ch-dev-ann', name: 'announcements', type: 'announcement', desc: 'Platforma va hackathon yangiliklari' },
+            { id: 'ch-dev-general', name: 'general', type: 'text', desc: 'Umumiy dasturlash suhbatlari' },
+            { id: 'ch-dev-js', name: 'vanilla-js-architecture', type: 'text', desc: 'Frameworklarsiz toza kod va arxitektura' },
+            { id: 'ch-dev-voice', name: 'Code Review Lounge', type: 'voice', desc: 'Jonli kod muhokamasi' }
+          ]
+        },
+        {
+          id: 'srv-game',
+          name: 'Gaming Hub',
+          icon: '🎮',
+          category: 'Gaming',
+          description: 'Kibersport turnirlari, jamoaviy o‘yinlar va strimerlar uyi.',
+          membersCount: 28940,
+          joined: true,
+          channels: [
+            { id: 'ch-game-general', name: 'lobby-chat', type: 'text', desc: 'O‘yin sheriklarini toping' },
+            { id: 'ch-game-tourney', name: 'tournaments', type: 'announcement', desc: 'Haftalik turnir jadvallari' },
+            { id: 'ch-game-voice', name: 'Squad Voice #1', type: 'voice', desc: 'Jamoaviy ovozli aloqa' }
+          ]
+        },
+        {
+          id: 'srv-anime',
+          name: 'Anime World',
+          icon: '⛩️',
+          category: 'Art',
+          description: 'Anime tavsiyalari, manga muhokamalari va fan-art galereyasi.',
+          membersCount: 19300,
+          joined: true,
+          channels: [
+            { id: 'ch-anime-gen', name: 'anime-talk', type: 'text', desc: 'Yangi mavsum premyeralari' },
+            { id: 'ch-anime-voice', name: 'Watch Party Room', type: 'voice', desc: 'Birgalikda tomosha xonasi' }
+          ]
+        },
+        {
+          id: 'srv-music',
+          name: 'Music Lounge',
+          icon: '🎧',
+          category: 'Music',
+          description: 'Lo-Fi, Synthwave, prodakshn va jonli musiqa tinglash xonasi.',
+          membersCount: 9420,
+          joined: false,
+          channels: [
+            { id: 'ch-music-gen', name: 'track-sharing', type: 'text', desc: 'Sevimli treklaringizni ulashing' },
+            { id: 'ch-music-voice', name: '24/7 Chill Radio', type: 'voice', desc: 'Musiqa va suhbat' }
+          ]
+        },
+        {
+          id: 'srv-study',
+          name: 'Study Together',
+          icon: '📚',
+          category: 'Education',
+          description: 'Pomodoro sessiyalari, ingliz tili va matematika bo‘yicha o‘quv jamoasi.',
+          membersCount: 16150,
+          joined: false,
+          channels: [
+            { id: 'ch-study-gen', name: 'study-goals', type: 'text', desc: 'Bugungi o‘quv maqsadlaringiz' },
+            { id: 'ch-study-voice', name: 'Silent Focus Room', type: 'voice', desc: 'Birgalikda diqqatni jamlang' }
+          ]
+        },
+        {
+          id: 'srv-tech',
+          name: 'Technology Central',
+          icon: '🚀',
+          category: 'Technology',
+          description: 'Sun’iy intellekt, gadjetlar, kosmos va kelajak texnologiyalari.',
+          membersCount: 21500,
+          joined: false,
+          channels: [
+            { id: 'ch-tech-gen', name: 'ai-and-future', type: 'text', desc: 'LLM va yangi texnologiyalar tahlili' },
+            { id: 'ch-tech-voice', name: 'Tech Podcast Live', type: 'voice', desc: 'Haftalik podkast' }
+          ]
+        }
+      ],
+      members: [
+        { id: 'u1', username: 'AlexNexora', avatar: 'AX', role: 'Owner', status: 'online', muted: false, banned: false },
+        { id: 'u2', username: 'MadinaUI', avatar: 'MU', role: 'Administrator', status: 'online', muted: false, banned: false },
+        { id: 'u3', username: 'SardorJS', avatar: 'SJ', role: 'Moderator', status: 'online', muted: false, banned: false },
+        { id: 'u4', username: 'DilshodAI', avatar: 'DA', role: 'Member', status: 'idle', muted: false, banned: false },
+        { id: 'u5', username: 'NigoraArt', avatar: 'NA', role: 'Member', status: 'offline', muted: false, banned: false }
+      ],
+      messages: {
+        'ch-dev-general': [
+          {
+            id: 'm1',
+            userId: 'u2',
+            author: 'MadinaUI',
+            avatar: 'MU',
+            role: 'Administrator',
+            text: 'NEXORA 2.0 dizayn tizimiga xush kelibsiz! Dark va Light mavzularni yuqori paneldan sinab ko‘rishingiz mumkin.',
+            time: '14:10',
+            pinned: true,
+            replyTo: null,
+            reactions: { '🔥': ['u1', 'u3'], '💜': ['u1'] }
+          },
+          {
+            id: 'm2',
+            userId: 'u3',
+            author: 'SardorJS',
+            avatar: 'SJ',
+            role: 'Moderator',
+            text: 'Barcha kanallar, ovozli xona UI va xabarlarga javob berish funksiyalari to‘liq Vanilla JS ES6+ da yozilgan.',
+            time: '14:15',
+            pinned: false,
+            replyTo: { author: 'MadinaUI', text: 'NEXORA 2.0 dizayn tizimiga xush kelibsiz!' },
+            reactions: { '🚀': ['u2'] }
+          },
+          {
+            id: 'm3',
+            userId: 'u1',
+            author: 'AlexNexora',
+            avatar: 'AX',
+            role: 'Owner',
+            text: 'Pastdagi maydonga xabar yozib Enter bosing yoki istalgan xabar ustiga sichqonchani olib borib reaksiya, reply va pin tugmalarini sinab ko‘ring!',
+            time: '14:22',
+            pinned: false,
+            replyTo: null,
+            reactions: { '👏': ['u2', 'u3', 'u4'] }
+          }
+        ],
+        'ch-game-general': [
+          {
+            id: 'mg1',
+            userId: 'u3',
+            author: 'SardorJS',
+            avatar: 'SJ',
+            role: 'Moderator',
+            text: 'Kechki soat 21:00 da jamoaviy turnir boshlanadi! Kim tayyor?',
+            time: '13:45',
+            pinned: true,
+            replyTo: null,
+            reactions: { '🎮': ['u1', 'u2'] }
+          }
+        ]
+      },
+      friends: [
+        { id: 'u2', username: 'MadinaUI', avatar: 'MU', status: 'online', activity: 'Figma dizayn tizimi ustida ishlamoqda', relation: 'friend' },
+        { id: 'u3', username: 'SardorJS', avatar: 'SJ', status: 'online', activity: 'NEXORA Developers kanalida', relation: 'friend' },
+        { id: 'u4', username: 'DilshodAI', avatar: 'DA', status: 'idle', activity: 'LLM modelini o‘qitmoqda', relation: 'friend' },
+        { id: 'u5', username: 'NigoraArt', avatar: 'NA', status: 'offline', activity: 'Oxirgi faollik: 2 soat oldin', relation: 'friend' },
+        { id: 'u6', username: 'BekzodCloud', avatar: 'BC', status: 'online', activity: 'Do‘stlik so‘rovi yubordi', relation: 'pending' }
+      ],
+      notifications: [
+        { id: 'n1', title: 'Yangi do‘stlik so‘rovi', desc: 'BekzodCloud sizga do‘stlik so‘rovi yubordi.', time: '5 daqiqa oldin', unread: true },
+        { id: 'n2', title: '@AlexNexora eslatildi', desc: 'SardorJS sizni #general kanalida belgiladi.', time: '18 daqiqa oldin', unread: true },
+        { id: 'n3', title: 'NEXORA Tizimi', desc: 'Siz Level 14 darajasiga ko‘tarildingiz!', time: '1 soat oldin', unread: false }
+      ]
+    };
+
+    const Store = {
+      state: null,
+      init() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          this.state = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+        } catch (e) {
+          this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      },
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {
+          console.warn('LocalStorage saqlashda xatolik:', e);
+        }
+      },
+      reset() {
+        localStorage.removeItem(STORAGE_KEY);
+        this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        this.save();
+      }
+    };
+
+    /**
+     * 2. ROUTER & MAIN APP CONTROLLER
+     */
+    const Router = {
+      go(viewName, subMode = null) {
+        document.getElementById('landing-view').classList.add('hidden');
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-view').classList.add('hidden');
+
+        if (viewName === 'landing') {
+          document.getElementById('landing-view').classList.remove('hidden');
+        } else if (viewName === 'auth') {
+          document.getElementById('auth-view').classList.remove('hidden');
+          if (subMode) Auth.switchMode(subMode);
+        } else if (viewName === 'app') {
+          document.getElementById('app-view').classList.remove('hidden');
+          App.renderAll();
+        }
+      }
+    };
+
+    const App = {
+      init() {
+        Store.init();
+        this.applyTheme(Store.state.theme);
+        document.documentElement.style.setProperty('--chat-font-size', Store.state.fontSize || '15px');
+        LandingPreview.start();
+        this.renderLandingCommunities();
+      },
+
+      quickDemoEnter(targetSection = 'chat') {
+        Router.go('app');
+        this.switchMainSection(targetSection);
+        Toast.show('NEXORA jonli ishchi maydoniga xush kelibsiz!');
+      },
+
+      toggleTheme() {
+        const next = Store.state.theme === 'dark' ? 'light' : 'dark';
+        this.applyTheme(next);
+        Store.state.theme = next;
+        Store.save();
+        Toast.show(next === 'dark' ? 'Premium Dark mavzu yoqildi' : 'Yorug‘ Light mavzu yoqildi');
+      },
+
+      applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+      },
+
+      switchMainSection(section) {
+        Store.state.activeSection = section;
+        Store.save();
+        document.body.classList.remove('mobile-nav-open');
+
+        ['chat', 'friends', 'explore', 'profile', 'settings'].forEach(sec => {
+          document.getElementById(`section-${sec}`).classList.toggle('hidden', sec !== section);
+        });
+
+        const headerIcon = document.getElementById('stage-header-icon');
+        const headerTitle = document.getElementById('stage-header-title');
+        const headerDesc = document.getElementById('stage-header-desc');
+        const searchWrap = document.getElementById('chat-search-wrap');
+        const pinBtn = document.getElementById('btn-toggle-pins');
+        const demoStrip = document.getElementById('demo-info-strip');
+
+        const isChat = section === 'chat';
+        searchWrap.classList.toggle('hidden', !isChat);
+        pinBtn.classList.toggle('hidden', !isChat);
+        demoStrip.classList.toggle('hidden', !isChat);
+
+        document.getElementById('nav-home-wrap').classList.toggle('active', section === 'friends');
+        document.getElementById('nav-explore-btn').style.background = section === 'explore' ? 'var(--accent-gradient)' : '';
+        document.getElementById('nav-explore-btn').style.color = section === 'explore' ? '#fff' : '';
+
+        if (section === 'chat') {
+          const srv = Servers.getActiveServer();
+          const ch = Servers.getActiveChannel();
+          headerIcon.className = ch.type === 'voice' ? 'ri-volume-up-fill' : (ch.type === 'announcement' ? 'ri-megaphone-fill' : 'ri-hashtag');
+          headerTitle.textContent = ch.name;
+          headerDesc.textContent = `${srv.name} — ${ch.desc}`;
+          Chat.render();
+        } else if (section === 'friends') {
+          headerIcon.className = 'ri-user-heart-fill';
+          headerTitle.textContent = 'Do‘stlar va Direct Messages';
+          headerDesc.textContent = 'Onlayn do‘stlar va shaxsiy suhbatlar';
+          Friends.render();
+        } else if (section === 'explore') {
+          headerIcon.className = 'ri-compass-3-fill';
+          headerTitle.textContent = 'Explore Communities';
+          headerDesc.textContent = 'Yangi jamoalarni kashf eting';
+          Explore.render();
+        } else if (section === 'profile') {
+          headerIcon.className = 'ri-user-3-fill';
+          headerTitle.textContent = 'Mening Profilim';
+          headerDesc.textContent = 'Statistika, daraja va yutuqlar';
+          Settings.renderProfileView();
+        } else if (section === 'settings') {
+          headerIcon.className = 'ri-settings-3-fill';
+          headerTitle.textContent = 'Sozlamalar';
+          headerDesc.textContent = 'Hisob, ko‘rinish va maxfiylik boshqaruvi';
+          Settings.populateForm();
+        }
+        Servers.renderServerList();
+      },
+
+      renderAll() {
+        Servers.renderServerList();
+        Servers.renderChannelList();
+        Servers.renderMembers();
+        Settings.syncSidebarUser();
+        Notifications.render();
+        Chat.initEmojiPicker();
+        this.switchMainSection(Store.state.activeSection || 'chat');
+      },
+
+      renderLandingCommunities() {
+        const grid = document.getElementById('landing-communities-grid');
+        if (!grid) return;
+        grid.innerHTML = Store.state.servers.slice(0, 6).map(s => `
+          <div class="feature-card">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              <div style="width:46px; height:46px; border-radius:14px; background:var(--bg-secondary); display:grid; place-items:center; font-size:24px;">${s.icon}</div>
+              <div>
+                <h3 style="font-size:16px;">${s.name}</h3>
+                <span style="font-size:12px; color:var(--accent-secondary);">${s.category} • ${s.membersCount.toLocaleString()} a'zo</span>
+              </div>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5; margin-bottom:16px;">${s.description}</p>
+            <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="App.joinFromLanding('${s.id}')">
+              Jamoaga qo‘shilish
+            </button>
+          </div>
+        `).join('');
+      },
+
+      joinFromLanding(serverId) {
+        const srv = Store.state.servers.find(s => s.id === serverId);
+        if (srv) {
+          srv.joined = true;
+          Store.state.activeServerId = srv.id;
+          Store.state.activeChannelId = srv.channels[0].id;
+          Store.save();
+        }
+        this.quickDemoEnter('chat');
+      },
+
+      resetDemoData() {
+        Store.reset();
+        this.applyTheme(Store.state.theme);
+        this.renderAll();
+        Toast.show('Barcha demo ma’lumotlar boshlang‘ich holatga qaytarildi.');
+      }
+    };
+
+    /**
+     * 3. LANDING PAGE ANIMATED CHAT PREVIEW
+     */
+    const LandingPreview = {
+      sampleMessages: [
+        { user: 'AlexNexora', initials: 'AX', color: '#8B5CF6', text: 'Salom jamoa! Yangi NEXORA 2.0 real-time chat interfeysi ishga tushdi 🚀' },
+        { user: 'MadinaUI', initials: 'MU', color: '#38BDF8', text: 'Glassmorphism kartalar va ovozli xona animatsiyalari juda silliq chiqibdi!' },
+        { user: 'SardorJS', initials: 'SJ', color: '#22C55E', text: 'Vanilla JS ES6+ arxitekturasi hech qanday og‘ir kutubxonalarsiz 60fps ishlayapti ⚡' },
+        { user: 'DilshodAI', initials: 'DA', color: '#F59E0B', text: 'Hozir #Code-Review-Lounge ovozli xonasiga qo‘shilaman!' }
+      ],
+      index: 0,
+      start() {
+        const feed = document.getElementById('landing-live-feed');
+        if (!feed) return;
+        const pushNext = () => {
+          if (feed.children.length >= 4) feed.innerHTML = '';
+          const item = this.sampleMessages[this.index % this.sampleMessages.length];
+          this.index++;
+          const el = document.createElement('div');
+          el.className = 'preview-msg';
+          el.innerHTML = `
+            <div class="preview-avatar" style="background:${item.color};">${item.initials}</div>
+            <div class="preview-bubble">
+              <div style="font-weight:700; font-size:12px; margin-bottom:2px; color:${item.color};">${item.user}</div>
+              <div>${item.text}</div>
+            </div>
+          `;
+          feed.appendChild(el);
+        };
+        pushNext();
+        setInterval(pushNext, 2600);
+      }
+    };
+
+    /**
+     * 4. DEMO AUTHENTICATION MODULE
+     */
+    const Auth = {
+      switchMode(mode) {
+        ['login', 'register', 'forgot'].forEach(m => {
+          document.getElementById(`${m}-form`).classList.toggle('hidden', m !== mode);
+        });
+      },
+      togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        btn.innerHTML = isPass ? '<i class="ri-eye-off-line"></i>' : '<i class="ri-eye-line"></i>';
+      },
+      checkStrength(val) {
+        const bar = document.getElementById('strength-bar');
+        const txt = document.getElementById('strength-text');
+        let score = 0;
+        if (val.length >= 6) score++;
+        if (val.length >= 10) score++;
+        if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+
+        const levels = [
+          { w: '0%', c: 'transparent', t: 'Parol kuchi: kiritilmagan' },
+          { w: '25%', c: '#EF4444', t: 'Parol kuchi: Juda kuchsiz' },
+          { w: '50%', c: '#F59E0B', t: 'Parol kuchi: O‘rtacha' },
+          { w: '75%', c: '#38BDF8', t: 'Parol kuchi: Yaxshi' },
+          { w: '100%', c: '#22C55E', t: 'Parol kuchi: Juda kuchli' }
+        ];
+        bar.style.width = levels[score].w;
+        bar.style.background = levels[score].c;
+        txt.textContent = levels[score].t;
+      },
+      handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        Store.state.currentUser.email = email;
+        Store.save();
+        Router.go('app');
+        Toast.show(`Xush kelibsiz, ${Store.state.currentUser.username}!`);
+      },
+      handleRegister(e) {
+        e.preventDefault();
+        const username = document.getElementById('reg-username').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        Store.state.currentUser.username = username;
+        Store.state.currentUser.email = email;
+        Store.state.currentUser.avatar = username.slice(0, 2).toUpperCase();
+        Store.state.members[0].username = username;
+        Store.state.members[0].avatar = Store.state.currentUser.avatar;
+        Store.save();
+        Router.go('app');
+        Toast.show(`Hisob muvaffaqiyatli yaratildi: ${username}`);
+      },
+      handleForgot(e) {
+        e.preventDefault();
+        Toast.show('Parolni tiklash havolasi demo elektron pochtangizga yuborildi.');
+        this.switchMode('login');
+      }
+    };
+
+    /**
+     * 5. SERVERS, CHANNELS & RBAC MODERATION MODULE
+     */
+    const Servers = {
+      getActiveServer() {
+        return Store.state.servers.find(s => s.id === Store.state.activeServerId) || Store.state.servers[0];
+      },
+      getActiveChannel() {
+        const srv = this.getActiveServer();
+        return srv.channels.find(c => c.id === Store.state.activeChannelId) || srv.channels[0];
+      },
+      renderServerList() {
+        const container = document.getElementById('server-list-container');
+        const joinedServers = Store.state.servers.filter(s => s.joined);
+        container.innerHTML = joinedServers.map(srv => {
+          const isActive = Store.state.activeSection === 'chat' && srv.id === Store.state.activeServerId;
+          return `
+            <div class="server-pill-wrap ${isActive ? 'active' : ''}">
+              <button class="server-icon" onclick="Servers.selectServer('${srv.id}')" title="${srv.name}">
+                ${srv.icon}
+              </button>
+            </div>
+          `;
+        }).join('');
+      },
+      selectServer(serverId) {
+        const srv = Store.state.servers.find(s => s.id === serverId);
+        if (!srv) return;
+        Store.state.activeServerId = srv.id;
+        Store.state.activeChannelId = srv.channels[0].id;
+        Store.save();
+        this.renderChannelList();
+        App.switchMainSection('chat');
+      },
+      renderChannelList() {
+        const srv = this.getActiveServer();
+        document.getElementById('current-server-name').textContent = srv.name;
+        const container = document.getElementById('channel-list-container');
+
+        const textChannels = srv.channels.filter(c => c.type === 'text' || c.type === 'announcement');
+        const voiceChannels = srv.channels.filter(c => c.type === 'voice');
+
+        const renderGroup = (title, list) => `
+          <div class="channel-cat-head">
+            <span>${title}</span>
+            <button onclick="Modals.openCreateChannel()" title="Kanal qo‘shish"><i class="ri-add-line" style="font-size:15px;"></i></button>
+          </div>
+          ${list.map(ch => {
+            const active = Store.state.activeSection === 'chat' && ch.id === Store.state.activeChannelId;
+            const icon = ch.type === 'voice' ? 'ri-volume-up-fill' : (ch.type === 'announcement' ? 'ri-megaphone-fill' : 'ri-hashtag');
+            return `
+              <div class="channel-item ${active ? 'active' : ''}" onclick="Servers.selectChannel('${ch.id}')">
+                <div class="channel-item-left">
+                  <i class="${icon}"></i>
+                  <span>${ch.name}</span>
+                </div>
+                <div class="channel-actions" onclick="event.stopPropagation()">
+                  <button class="icon-btn" style="width:22px;height:22px;font-size:13px;" onclick="Servers.renameChannel('${ch.id}')" title="Nomini o‘zgartirish"><i class="ri-edit-line"></i></button>
+                  <button class="icon-btn" style="width:22px;height:22px;font-size:13px;color:var(--status-danger);" onclick="Servers.deleteChannel('${ch.id}')" title="O‘chirish"><i class="ri-delete-bin-line"></i></button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+
+        container.innerHTML = renderGroup('Matn va E‘lon Kanallari', textChannels) + renderGroup('Ovozli Kanallar', voiceChannels);
+      },
+      selectChannel(channelId) {
+        const srv = this.getActiveServer();
+        const ch = srv.channels.find(c => c.id === channelId);
+        if (!ch) return;
+        Store.state.activeChannelId = ch.id;
+        Store.save();
+        this.renderChannelList();
+        if (ch.type === 'voice') {
+          Voice.join(srv.id, ch.id, ch.name);
+        }
+        App.switchMainSection('chat');
+      },
+      toggleDropdown() {
+        document.getElementById('server-dropdown').classList.toggle('hidden');
+      },
+      renameChannel(channelId) {
+        const srv = this.getActiveServer();
+        const ch = srv.channels.find(c => c.id === channelId);
+        if (!ch) return;
+        Modals.openPrompt('Kanal nomini o‘zgartirish', 'Yangi kanal nomi:', ch.name, (newName) => {
+          if (newName.trim()) {
+            ch.name = newName.trim().toLowerCase().replace(/\s+/g, '-');
+            Store.save();
+            this.renderChannelList();
+            App.switchMainSection('chat');
+            Toast.show('Kanal nomi yangilandi');
+          }
+        });
+      },
+      deleteChannel(channelId) {
+        const srv = this.getActiveServer();
+        if (srv.channels.length <= 1) {
+          Toast.show('Serverda kamida 1 ta kanal qolishi kerak!');
+          return;
+        }
+        srv.channels = srv.channels.filter(c => c.id !== channelId);
+        if (Store.state.activeChannelId === channelId) {
+          Store.state.activeChannelId = srv.channels[0].id;
+        }
+        Store.save();
+        this.renderChannelList();
+        App.switchMainSection('chat');
+        Toast.show('Kanal o‘chirildi');
+      },
+      leaveCurrentServer() {
+        this.toggleDropdown();
+        const joined = Store.state.servers.filter(s => s.joined);
+        if (joined.length <= 1) {
+          Toast.show('Kamida bitta serverda a’zo bo‘lib qolishingiz kerak.');
+          return;
+        }
+        const srv = this.getActiveServer();
+        srv.joined = false;
+        const nextSrv = Store.state.servers.find(s => s.joined);
+        Store.state.activeServerId = nextSrv.id;
+        Store.state.activeChannelId = nextSrv.channels[0].id;
+        Store.save();
+        App.renderAll();
+        Toast.show(`${srv.name} serveridan chiqdingiz`);
+      },
+      renderMembers() {
+        const container = document.getElementById('member-list-container');
+        const activeMembers = Store.state.members.filter(m => !m.banned);
+        const online = activeMembers.filter(m => m.status !== 'offline');
+        const offline = activeMembers.filter(m => m.status === 'offline');
+        document.getElementById('online-counter-badge').textContent = `● ${online.length} Online`;
+
+        const renderMemberCard = (m) => `
+          <div class="member-row">
+            <div class="member-info">
+              <div class="avatar-box" style="width:32px; height:32px; font-size:12px; background:var(--bg-card-hover);">
+                ${m.avatar}
+                <span class="status-dot status-${m.status}"></span>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:5px;">
+                  <span>${m.username}</span>
+                  ${m.muted ? '<i class="ri-mic-off-fill" style="color:var(--status-danger); font-size:12px;" title="Muted"></i>' : ''}
+                </div>
+                <span class="role-tag role-${m.role}">${m.role}</span>
+              </div>
+            </div>
+            ${m.id !== Store.state.currentUser.id ? `
+              <div style="display:flex; gap:2px;">
+                <button class="icon-btn" style="width:26px;height:26px;font-size:13px;" onclick="Servers.toggleMuteMember('${m.id}')" title="Mute/Unmute (Mod)">
+                  <i class="ri-volume-mute-line"></i>
+                </button>
+                <button class="icon-btn" style="width:26px;height:26px;font-size:13px;color:var(--status-danger);" onclick="Servers.banMember('${m.id}')" title="Ban (Admin)">
+                  <i class="ri-forbid-2-line"></i>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        container.innerHTML = `
+          <div class="member-group-title">Online — ${online.length}</div>
+          ${online.map(renderMemberCard).join('')}
+          <div class="member-group-title">Offline — ${offline.length}</div>
+          ${offline.map(renderMemberCard).join('')}
+        `;
+      },
+      toggleMuteMember(memberId) {
+        const m = Store.state.members.find(x => x.id === memberId);
+        if (!m) return;
+        m.muted = !m.muted;
+        Store.save();
+        this.renderMembers();
+        Toast.show(`${m.username} ${m.muted ? 'ovozsizlantirildi (Muted)' : 'ovoz huquqi qaytarildi'}.`);
+      },
+      banMember(memberId) {
+        const m = Store.state.members.find(x => x.id === memberId);
+        if (!m) return;
+        m.banned = true;
+        Store.save();
+        this.renderMembers();
+        Toast.show(`${m.username} demo serverdan chetlatildi (Banned).`);
+      }
+    };
+
+    /**
+     * 6. MESSAGING ENGINE (Send, Edit, Delete, Reply, Reactions, Search, Pins, Typing)
+     */
+    const Chat = {
+      searchQuery: '',
+      onlyPinned: false,
+      replyingTo: null,
+      typingTimer: null,
+      emojis: ['👍', '❤️', '🔥', '🚀', '😂', '🎉', '👏', '💡', '🎮', '💻', '✨', '😎'],
+
+      initEmojiPicker() {
+        const picker = document.getElementById('emoji-picker');
+        if (!picker) return;
+        picker.innerHTML = this.emojis.map(em => `
+          <button type="button" class="emoji-btn" onclick="Chat.insertEmoji('${em}')">${em}</button>
+        `).join('');
+      },
+      toggleEmojiPicker() {
+        document.getElementById('emoji-picker').classList.toggle('hidden');
+      },
+      insertEmoji(em) {
+        const input = document.getElementById('message-input');
+        input.value += em;
+        input.focus();
+        document.getElementById('emoji-picker').classList.add('hidden');
+      },
+      setSearch(q) {
+        this.searchQuery = q.toLowerCase();
+        this.render();
+      },
+      togglePinsFilter() {
+        this.onlyPinned = !this.onlyPinned;
+        const btn = document.getElementById('btn-toggle-pins');
+        btn.style.color = this.onlyPinned ? 'var(--status-warning)' : '';
+        this.render();
+        Toast.show(this.onlyPinned ? 'Faqat qadalgan (Pinned) xabarlar ko‘rsatilmoqda' : 'Barcha xabarlar ko‘rsatilmoqda');
+      },
+      handleKeydown(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          this.sendMessage();
+        }
+      },
+      handleTyping() {
+        const bar = document.getElementById('typing-indicator');
+        bar.innerHTML = `<div class="dots-anim"><span></span><span></span><span></span></div> <span>${Store.state.currentUser.username} yozmoqda...</span>`;
+        clearTimeout(this.typingTimer);
+        this.typingTimer = setTimeout(() => { bar.innerHTML = ''; }, 1400);
+      },
+      sendMessage(customText = null) {
+        const input = document.getElementById('message-input');
+        const text = customText !== null ? customText : input.value.trim();
+        if (!text) return;
+
+        const channelId = Store.state.activeChannelId;
+        if (!Store.state.messages[channelId]) Store.state.messages[channelId] = [];
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const user = Store.state.currentUser;
+
+        Store.state.messages[channelId].push({
+          id: 'msg-' + Date.now(),
+          userId: user.id,
+          author: user.username,
+          avatar: user.avatar,
+          role: user.role,
+          text,
+          time: timeStr,
+          pinned: false,
+          replyTo: this.replyingTo,
+          reactions: {}
+        });
+
+        // XP reward for active participation
+        user.xp += 15;
+        Store.save();
+
+        if (customText === null) input.value = '';
+        this.cancelReply();
+        document.getElementById('typing-indicator').innerHTML = '';
+        this.render(true);
+      },
+      attachDemoFile() {
+        this.sendMessage('📎 Ilova biriktirildi: nexora-architecture-v2.pdf (1.4 MB)');
+        Toast.show('Demo fayl chatga yuborildi');
+      },
+      setReply(msgId) {
+        const list = Store.state.messages[Store.state.activeChannelId] || [];
+        const msg = list.find(m => m.id === msgId);
+        if (!msg) return;
+        this.replyingTo = { author: msg.author, text: msg.text.slice(0, 60) };
+        document.getElementById('reply-target-user').textContent = msg.author;
+        document.getElementById('reply-banner').classList.remove('hidden');
+        document.getElementById('composer-box').classList.add('has-reply');
+        document.getElementById('message-input').focus();
+      },
+      cancelReply() {
+        this.replyingTo = null;
+        document.getElementById('reply-banner').classList.add('hidden');
+        document.getElementById('composer-box').classList.remove('has-reply');
+      },
+      toggleReaction(msgId, emoji) {
+        const list = Store.state.messages[Store.state.activeChannelId] || [];
+        const msg = list.find(m => m.id === msgId);
+        if (!msg) return;
+        const uid = Store.state.currentUser.id;
+        if (!msg.reactions[emoji]) msg.reactions[emoji] = [];
+        if (msg.reactions[emoji].includes(uid)) {
+          msg.reactions[emoji] = msg.reactions[emoji].filter(x => x !== uid);
+          if (msg.reactions[emoji].length === 0) delete msg.reactions[emoji];
+        } else {
+          msg.reactions[emoji].push(uid);
+        }
+        Store.save();
+        this.render();
+      },
+      togglePin(msgId) {
+        const list = Store.state.messages[Store.state.activeChannelId] || [];
+        const msg = list.find(m => m.id === msgId);
+        if (!msg) return;
+        msg.pinned = !msg.pinned;
+        Store.save();
+        this.render();
+        Toast.show(msg.pinned ? 'Xabar kanalga qadaldi (Pinned)' : 'Xabar qadashdan olindi');
+      },
+      editMessage(msgId) {
+        const list = Store.state.messages[Store.state.activeChannelId] || [];
+        const msg = list.find(m => m.id === msgId);
+        if (!msg) return;
+        Modals.openPrompt('Xabarni tahrirlash', 'Matnni o‘zgartiring:', msg.text, (updated) => {
+          if (updated.trim()) {
+            msg.text = updated.trim() + ' (tahrirlangan)';
+            Store.save();
+            this.render();
+            Toast.show('Xabar tahrirlandi');
+          }
+        });
+      },
+      deleteMessage(msgId) {
+        const channelId = Store.state.activeChannelId;
+        Store.state.messages[channelId] = (Store.state.messages[channelId] || []).filter(m => m.id !== msgId);
+        Store.save();
+        this.render();
+        Toast.show('Xabar o‘chirildi');
+      },
+      simulateIncomingMessage() {
+        const bar = document.getElementById('typing-indicator');
+        bar.innerHTML = `<div class="dots-anim"><span></span><span></span><span></span></div> <span>MadinaUI yozmoqda...</span>`;
+        setTimeout(() => {
+          bar.innerHTML = '';
+          const channelId = Store.state.activeChannelId;
+          if (!Store.state.messages[channelId]) Store.state.messages[channelId] = [];
+          const replies = [
+            'Ajoyib fikr! Buni keyingi sprint rejasiga qo‘shib qo‘yamiz.',
+            'Yangi dizayn komponentlari juda tezkor ishlayapti 🔥',
+            'Ovozli xonaga kirib shu mavzuni 5 daqiqa muhokama qilamizmi?'
+          ];
+          const now = new Date();
+          Store.state.messages[channelId].push({
+            id: 'msg-' + Date.now(),
+            userId: 'u2',
+            author: 'MadinaUI',
+            avatar: 'MU',
+            role: 'Administrator',
+            text: replies[Math.floor(Math.random() * replies.length)],
+            time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+            pinned: false,
+            replyTo: null,
+            reactions: { '✨': ['u3'] }
+          });
+          Store.save();
+          this.render(true);
+        }, 1200);
+      },
+      render(scrollBottom = false) {
+        const feed = document.getElementById('messages-feed');
+        const channelId = Store.state.activeChannelId;
+        let list = Store.state.messages[channelId] || [];
+
+        if (this.onlyPinned) list = list.filter(m => m.pinned);
+        if (this.searchQuery) list = list.filter(m => m.text.toLowerCase().includes(this.searchQuery) || m.author.toLowerCase().includes(this.searchQuery));
+
+        if (list.length === 0) {
+          feed.innerHTML = `
+            <div style="margin:auto; text-align:center; color:var(--text-secondary); padding:32px;">
+              <i class="ri-chat-3-line" style="font-size:40px; color:var(--accent-primary);"></i>
+              <h3 style="margin-top:10px; color:var(--text-primary);">Bu yerda hali xabarlar yo‘q</h3>
+              <p style="font-size:13.5px; margin-top:4px;">Birinchi bo‘lib suhbatni boshlang!</p>
+            </div>
+          `;
+          return;
+        }
+
+        const uid = Store.state.currentUser.id;
+        feed.innerHTML = list.map(m => {
+          const isOwn = m.userId === uid;
+          const reactionsHtml = Object.entries(m.reactions || {}).map(([em, users]) => `
+            <button class="reaction-chip ${users.includes(uid) ? 'reacted' : ''}" onclick="Chat.toggleReaction('${m.id}', '${em}')">
+              <span>${em}</span> <span>${users.length}</span>
+            </button>
+          `).join('');
+
+          return `
+            <div class="message-row ${m.pinned ? 'pinned-highlight' : ''}">
+              <div class="avatar-box" style="background:var(--accent-gradient);">${m.avatar}</div>
+              <div class="msg-body">
+                ${m.replyTo ? `<div class="reply-quote"><i class="ri-corner-up-left-line"></i> <strong>${m.replyTo.author}:</strong> ${m.replyTo.text}</div>` : ''}
+                <div class="msg-meta">
+                  <span class="msg-author">${m.author}</span>
+                  <span class="role-tag role-${m.role}">${m.role}</span>
+                  <span class="msg-time">${m.time}</span>
+                  ${m.pinned ? '<span style="font-size:11px; color:var(--status-warning);"><i class="ri-pushpin-fill"></i> Pinned</span>' : ''}
+                </div>
+                <div class="msg-text">${this.escapeHtml(m.text)}</div>
+                ${reactionsHtml ? `<div class="reactions-row">${reactionsHtml}</div>` : ''}
+              </div>
+
+              <div class="msg-hover-toolbar">
+                <button class="icon-btn" style="width:28px;height:28px;" onclick="Chat.toggleReaction('${m.id}', '👍')" title="Like">👍</button>
+                <button class="icon-btn" style="width:28px;height:28px;" onclick="Chat.toggleReaction('${m.id}', '🔥')" title="Fire">🔥</button>
+                <button class="icon-btn" style="width:28px;height:28px;" onclick="Chat.setReply('${m.id}')" title="Javob berish"><i class="ri-reply-line"></i></button>
+                <button class="icon-btn" style="width:28px;height:28px;" onclick="Chat.togglePin('${m.id}')" title="Qadash (Pin)"><i class="ri-pushpin-line"></i></button>
+                ${isOwn ? `<button class="icon-btn" style="width:28px;height:28px;" onclick="Chat.editMessage('${m.id}')" title="Tahrirlash"><i class="ri-edit-line"></i></button>` : ''}
+                ${isOwn ? `<button class="icon-btn" style="width:28px;height:28px;color:var(--status-danger);" onclick="Chat.deleteMessage('${m.id}')" title="O‘chirish"><i class="ri-delete-bin-line"></i></button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (scrollBottom) feed.scrollTop = feed.scrollHeight;
+      },
+      escapeHtml(str) {
+        return str.replace(/[&<>"']/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[tag]));
+      }
+    };
+
+    /**
+     * 7. VOICE ROOM UI CONTROLLER (WebRTC State Simulation)
+     */
+    const Voice = {
+      join(serverId, channelId, channelName) {
+        Store.state.voiceState = {
+          connected: true,
+          serverId,
+          channelId,
+          channelName,
+          muted: false,
+          deafened: false,
+          video: false,
+          screen: false
+        };
+        Store.save();
+        this.render();
+        Toast.show(`Ovozli xonaga ulandi: ${channelName}`);
+      },
+      leave() {
+        Store.state.voiceState.connected = false;
+        Store.save();
+        this.render();
+        Toast.show('Ovozli xonadan chiqdingiz');
+      },
+      toggleMute() {
+        Store.state.voiceState.muted = !Store.state.voiceState.muted;
+        Store.save();
+        this.render();
+        Toast.show(Store.state.voiceState.muted ? 'Mikrofon o‘chirildi' : 'Mikrofon yoqildi');
+      },
+      toggleDeafen() {
+        Store.state.voiceState.deafened = !Store.state.voiceState.deafened;
+        if (Store.state.voiceState.deafened) Store.state.voiceState.muted = true;
+        Store.save();
+        this.render();
+      },
+      toggleVideo() {
+        Store.state.voiceState.video = !Store.state.voiceState.video;
+        Store.save();
+        this.render();
+        Toast.show(Store.state.voiceState.video ? 'Kamera UI faollashtirildi' : 'Kamera o‘chirildi');
+      },
+      toggleScreen() {
+        Store.state.voiceState.screen = !Store.state.voiceState.screen;
+        Store.save();
+        this.render();
+        Toast.show(Store.state.voiceState.screen ? 'Ekran ulashish UI faollashtirildi' : 'Ekran ulashish to‘xtatildi');
+      },
+      render() {
+        const vs = Store.state.voiceState;
+        const dock = document.getElementById('voice-dock');
+        const panel = document.getElementById('voice-room-panel');
+
+        dock.classList.toggle('hidden', !vs.connected);
+        panel.classList.toggle('hidden', !vs.connected);
+
+        const globalMuteBtn = document.getElementById('btn-global-mute');
+        globalMuteBtn.classList.toggle('active-danger', vs.muted);
+        globalMuteBtn.innerHTML = vs.muted ? '<i class="ri-mic-off-fill"></i>' : '<i class="ri-mic-line"></i>';
+
+        if (!vs.connected) return;
+
+        document.getElementById('voice-dock-channel').textContent = vs.channelName;
+        document.getElementById('voice-room-title').textContent = vs.channelName;
+
+        document.getElementById('vc-mute-btn').classList.toggle('active', vs.muted);
+        document.getElementById('vc-deaf-btn').classList.toggle('active', vs.deafened);
+        document.getElementById('vc-video-btn').classList.toggle('active', vs.video);
+        document.getElementById('vc-screen-btn').classList.toggle('active', vs.screen);
+
+        const user = Store.state.currentUser;
+        const participants = [
+          { name: user.username + ' (Siz)', avatar: user.avatar, speaking: !vs.muted, muted: vs.muted, screen: vs.screen, video: vs.video },
+          { name: 'MadinaUI', avatar: 'MU', speaking: true, muted: false, screen: false, video: false },
+          { name: 'SardorJS', avatar: 'SJ', speaking: false, muted: true, screen: false, video: false }
+        ];
+
+        document.getElementById('voice-participants-grid').innerHTML = participants.map(p => `
+          <div class="voice-participant-card ${p.speaking ? 'speaking' : ''}">
+            <div class="voice-avatar-lg" style="background:var(--accent-gradient);">${p.avatar}</div>
+            <div style="font-weight:700; font-size:14px;">${p.name}</div>
+            <div style="display:flex; gap:6px; font-size:12px; color:var(--text-secondary);">
+              ${p.muted ? '<span style="color:var(--status-danger);"><i class="ri-mic-off-fill"></i> Muted</span>' : '<span style="color:var(--status-success);"><i class="ri-mic-fill"></i> Gapirmoqda</span>'}
+              ${p.screen ? '<span>• 🖥️ Screen</span>' : ''}
+              ${p.video ? '<span>• 📹 Cam</span>' : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    };
+
+    /**
+     * 8. FRIENDS & DIRECT MESSAGES MODULE
+     */
+    const Friends = {
+      tab: 'online',
+      setTab(tab, btn) {
+        this.tab = tab;
+        document.querySelectorAll('#friends-tabs .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.render();
+      },
+      render() {
+        const grid = document.getElementById('friends-grid');
+        let list = Store.state.friends;
+        if (this.tab === 'online') list = list.filter(f => f.relation === 'friend' && f.status !== 'offline');
+        if (this.tab === 'all') list = list.filter(f => f.relation === 'friend');
+        if (this.tab === 'pending') list = list.filter(f => f.relation === 'pending');
+
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="feature-card">Ushbu bo‘limda hozircha foydalanuvchilar yo‘q.</div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map(f => `
+          <div class="community-card">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="avatar-box" style="width:44px; height:44px; background:var(--accent-gradient);">
+                ${f.avatar}
+                <span class="status-dot status-${f.status}"></span>
+              </div>
+              <div>
+                <div style="font-weight:700; font-size:15px;">${f.username}</div>
+                <div style="font-size:12.5px; color:var(--text-secondary);">${f.activity}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${f.relation === 'pending' ? `
+                <button class="btn btn-primary btn-sm" style="flex:1;" onclick="Friends.accept('${f.id}')">Qabul qilish</button>
+                <button class="btn btn-danger btn-sm" onclick="Friends.remove('${f.id}')">Rad etish</button>
+              ` : `
+                <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="Friends.openDM('${f.username}')"><i class="ri-chat-1-line"></i> Xabar yozish</button>
+                <button class="btn btn-danger btn-sm" onclick="Friends.remove('${f.id}')" title="Do‘stlardan o‘chirish"><i class="ri-user-unfollow-line"></i></button>
+              `}
+            </div>
+          </div>
+        `).join('');
+      },
+      accept(id) {
+        const f = Store.state.friends.find(x => x.id === id);
+        if (f) {
+          f.relation = 'friend';
+          f.activity = 'NEXORA’da onlayn';
+          Store.save();
+          this.render();
+          Toast.show(`${f.username} do‘stlar ro‘yxatiga qo‘shildi!`);
+        }
+      },
+      remove(id) {
+        Store.state.friends = Store.state.friends.filter(x => x.id !== id);
+        Store.save();
+        this.render();
+        Toast.show('Foydalanuvchi ro‘yxatdan o‘chirildi');
+      },
+      openDM(username) {
+        const dmChannelId = 'dm-' + username.toLowerCase();
+        const srv = Servers.getActiveServer();
+        if (!srv.channels.find(c => c.id === dmChannelId)) {
+          srv.channels.unshift({
+            id: dmChannelId,
+            name: `dm-${username.toLowerCase()}`,
+            type: 'text',
+            desc: `${username} bilan shaxsiy suhbat`
+          });
+        }
+        Store.state.activeChannelId = dmChannelId;
+        Store.save();
+        Servers.renderChannelList();
+        App.switchMainSection('chat');
+      }
+    };
+
+    /**
+     * 9. EXPLORE COMMUNITIES MODULE
+     */
+    const Explore = {
+      selectedCategory: 'All',
+      categories: ['All', 'Programming', 'Gaming', 'Technology', 'Education', 'Music', 'Art'],
+      render() {
+        const catWrap = document.getElementById('explore-categories');
+        catWrap.innerHTML = this.categories.map(c => `
+          <button class="pill-btn ${this.selectedCategory === c ? 'active' : ''}" onclick="Explore.setCategory('${c}')">${c}</button>
+        `).join('');
+
+        const query = (document.getElementById('explore-search')?.value || '').toLowerCase();
+        let list = Store.state.servers;
+        if (this.selectedCategory !== 'All') list = list.filter(s => s.category === this.selectedCategory);
+        if (query) list = list.filter(s => s.name.toLowerCase().includes(query) || s.description.toLowerCase().includes(query));
+
+        document.getElementById('explore-grid').innerHTML = list.map(s => `
+          <div class="community-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div style="width:50px; height:50px; border-radius:14px; background:var(--bg-secondary); display:grid; place-items:center; font-size:26px;">${s.icon}</div>
+                <span class="role-tag role-Administrator">${s.category}</span>
+              </div>
+              <h3 style="font-size:17px; margin-bottom:6px;">${s.name}</h3>
+              <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5;">${s.description}</p>
+            </div>
+            <div>
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+                <i class="ri-group-fill"></i> ${s.membersCount.toLocaleString()} a'zo
+              </div>
+              ${s.joined ? `
+                <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="Servers.selectServer('${s.id}')">Serverni ochish →</button>
+              ` : `
+                <button class="btn btn-primary btn-sm" style="width:100%;" onclick="Explore.join('${s.id}')">Qo‘shilish (Join)</button>
+              `}
+            </div>
+          </div>
+        `).join('');
+      },
+      setCategory(cat) {
+        this.selectedCategory = cat;
+        this.render();
+      },
+      join(serverId) {
+        const srv = Store.state.servers.find(s => s.id === serverId);
+        if (!srv) return;
+        srv.joined = true;
+        srv.membersCount += 1;
+        Store.save();
+        Servers.renderServerList();
+        this.render();
+        Toast.show(`${srv.name} jamoasiga qo‘shildingiz!`);
+      }
+    };
+
+    /**
+     * 10. PROFILE & SETTINGS MODULE
+     */
+    const Settings = {
+      syncSidebarUser() {
+        const u = Store.state.currentUser;
+        document.getElementById('sidebar-user-avatar').childNodes[0].nodeValue = u.avatar;
+        document.getElementById('sidebar-user-name').textContent = u.username;
+        document.getElementById('sidebar-user-tag').textContent = `Lvl ${u.level} • ${u.status.toUpperCase()}`;
+        const dot = document.getElementById('sidebar-user-status-dot');
+        dot.className = `status-dot status-${u.status}`;
+      },
+      renderProfileView() {
+        const u = Store.state.currentUser;
+        document.getElementById('profile-avatar-lg').textContent = u.avatar;
+        document.getElementById('profile-display-name').textContent = u.username;
+        document.getElementById('profile-joined-date').textContent = `A'zo bo‘lgan: ${u.joined}`;
+        document.getElementById('profile-bio-text').textContent = u.bio;
+        document.getElementById('profile-level-label').textContent = `Level ${u.level} — Community Architect`;
+        document.getElementById('profile-xp-label').textContent = `${u.xp.toLocaleString()} / 3,000 XP`;
+        document.getElementById('profile-xp-bar').style.width = `${Math.min(100, (u.xp / 3000) * 100)}%`;
+      },
+      populateForm() {
+        const u = Store.state.currentUser;
+        document.getElementById('set-username').value = u.username;
+        document.getElementById('set-avatar').value = u.avatar;
+        document.getElementById('set-status').value = u.status;
+        document.getElementById('set-bio').value = u.bio;
+        document.getElementById('set-font-size').value = Store.state.fontSize || '15px';
+      },
+      saveProfile() {
+        const u = Store.state.currentUser;
+        const newName = document.getElementById('set-username').value.trim();
+        const newAvatar = document.getElementById('set-avatar').value.trim();
+        if (newName) u.username = newName;
+        if (newAvatar) u.avatar = newAvatar.toUpperCase();
+        u.status = document.getElementById('set-status').value;
+        u.bio = document.getElementById('set-bio').value.trim();
+
+        Store.state.members[0].username = u.username;
+        Store.state.members[0].avatar = u.avatar;
+        Store.state.members[0].status = u.status;
+
+        Store.save();
+        this.syncSidebarUser();
+        Servers.renderMembers();
+        Toast.show('Profil sozlamalari saqlandi!');
+      },
+      changeFontSize(size) {
+        Store.state.fontSize = size;
+        document.documentElement.style.setProperty('--chat-font-size', size);
+        Store.save();
+        Toast.show(`Chat shrift o‘lchami: ${size}`);
+      },
+      saveToggles() {
+        Store.save();
+        Toast.show('Maxfiylik va bildirishnoma sozlamalari yangilandi');
+      }
+    };
+
+    /**
+     * 11. NOTIFICATIONS, MODALS & TOASTS
+     */
+    const Notifications = {
+      togglePanel() {
+        document.getElementById('notif-popover').classList.toggle('hidden');
+        this.render();
+      },
+      markAllRead() {
+        Store.state.notifications.forEach(n => n.unread = false);
+        Store.save();
+        this.render();
+      },
+      render() {
+        const unreadCount = Store.state.notifications.filter(n => n.unread).length;
+        document.getElementById('notif-badge').classList.toggle('hidden', unreadCount === 0);
+        document.getElementById('notif-list').innerHTML = Store.state.notifications.map(n => `
+          <div style="padding:12px 16px; border-bottom:1px solid var(--border-subtle); background:${n.unread ? 'rgba(139,92,246,0.08)' : 'transparent'};">
+            <div style="font-size:13px; font-weight:700; margin-bottom:2px;">${n.title}</div>
+            <div style="font-size:12.5px; color:var(--text-secondary);">${n.desc}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${n.time}</div>
+          </div>
+        `).join('');
+      }
+    };
+
+    const Modals = {
+      open(html) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `<div class="modal-box">${html}</div>`;
+        root.classList.remove('hidden');
+      },
+      close() {
+        document.getElementById('modal-root').classList.add('hidden');
+      },
+      openCreateServer() {
+        this.open(`
+          <h3 style="font-size:19px; margin-bottom:6px;">Yangi Server Yaratish</h3>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">O‘z hamjamiyatingiz uchun yangi makon oching.</p>
+          <div class="form-group">
+            <label class="form-label">Server belgisi (Emoji)</label>
+            <input type="text" id="new-srv-icon" class="form-input" value="⚡" maxlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Server nomi</label>
+            <input type="text" id="new-srv-name" class="form-input" placeholder="Masalan: Uzbekistan AI Club" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Yo‘nalish (Kategoriya)</label>
+            <select id="new-srv-cat" class="form-input">
+              <option>Technology</option><option>Programming</option><option>Gaming</option><option>Education</option><option>Music</option>
+            </select>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+            <button class="btn btn-secondary" onclick="Modals.close()">Bekor qilish</button>
+            <button class="btn btn-primary" onclick="Modals.submitCreateServer()">Yaratish</button>
+          </div>
+        `);
+      },
+      submitCreateServer() {
+        const icon = document.getElementById('new-srv-icon').value.trim() || '🌐';
+        const name = document.getElementById('new-srv-name').value.trim();
+        const cat = document.getElementById('new-srv-cat').value;
+        if (!name) return;
+
+        const id = 'srv-' + Date.now();
+        const chId = 'ch-' + Date.now();
+        Store.state.servers.push({
+          id,
+          name,
+          icon,
+          category: cat,
+          description: `${name} rasmiy hamjamiyat serveri.`,
+          membersCount: 1,
+          joined: true,
+          channels: [
+            { id: chId, name: 'general', type: 'text', desc: 'Umumiy suhbat kanali' },
+            { id: chId + '-v', name: 'General Voice', type: 'voice', desc: 'Ovozli suhbat xonasi' }
+          ]
+        });
+        Store.state.activeServerId = id;
+        Store.state.activeChannelId = chId;
+        Store.save();
+        this.close();
+        App.renderAll();
+        Toast.show(`"${name}" serveri yaratildi!`);
+      },
+      openCreateChannel() {
+        document.getElementById('server-dropdown').classList.add('hidden');
+        this.open(`
+          <h3 style="font-size:19px; margin-bottom:14px;">Yangi Kanal Yaratish</h3>
+          <div class="form-group">
+            <label class="form-label">Kanal turi</label>
+            <select id="new-ch-type" class="form-input">
+              <option value="text"># Matnli kanal (Text)</option>
+              <option value="voice">🔊 Ovozli kanal (Voice)</option>
+              <option value="announcement">📢 E‘lonlar kanali (Announcement)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kanal nomi</label>
+            <input type="text" id="new-ch-name" class="form-input" placeholder="masalan: loyiha-muhokamasi" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+            <button class="btn btn-secondary" onclick="Modals.close()">Bekor qilish</button>
+            <button class="btn btn-primary" onclick="Modals.submitCreateChannel()">Qo‘shish</button>
+          </div>
+        `);
+      },
+      submitCreateChannel() {
+        const type = document.getElementById('new-ch-type').value;
+        const rawName = document.getElementById('new-ch-name').value.trim();
+        if (!rawName) return;
+        const name = type === 'voice' ? rawName : rawName.toLowerCase().replace(/\s+/g, '-');
+        const srv = Servers.getActiveServer();
+        const id = 'ch-' + Date.now();
+        srv.channels.push({ id, name, type, desc: 'Yangi yaratilgan kanal' });
+        Store.state.activeChannelId = id;
+        Store.save();
+        this.close();
+        Servers.renderChannelList();
+        App.switchMainSection('chat');
+        Toast.show(`Kanal yaratildi: ${name}`);
+      },
+      openAddFriend() {
+        this.open(`
+          <h3 style="font-size:19px; margin-bottom:12px;">Do‘st Qo‘shish</h3>
+          <div class="form-group">
+            <label class="form-label">Foydalanuvchi nomi (Username)</label>
+            <input type="text" id="add-friend-name" class="form-input" placeholder="Masalan: JahongirDev" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn btn-secondary" onclick="Modals.close()">Bekor qilish</button>
+            <button class="btn btn-primary" onclick="Modals.submitAddFriend()">So‘rov yuborish</button>
+          </div>
+        `);
+      },
+      submitAddFriend() {
+        const name = document.getElementById('add-friend-name').value.trim();
+        if (!name) return;
+        Store.state.friends.push({
+          id: 'u-' + Date.now(),
+          username: name,
+          avatar: name.slice(0, 2).toUpperCase(),
+          status: 'online',
+          activity: 'Yangi do‘st',
+          relation: 'friend'
+        });
+        Store.save();
+        this.close();
+        Friends.render();
+        Toast.show(`${name} do‘stlar ro‘yxatiga qo‘shildi!`);
+      },
+      openGroupDM() {
+        this.open(`
+          <h3 style="font-size:19px; margin-bottom:12px;">Guruh Chati Yaratish</h3>
+          <div class="form-group">
+            <label class="form-label">Guruh nomi</label>
+            <input type="text" id="group-dm-name" class="form-input" placeholder="Masalan: Hackathon Jamoasi" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn btn-secondary" onclick="Modals.close()">Bekor qilish</button>
+            <button class="btn btn-primary" onclick="Modals.submitGroupDM()">Ochish</button>
+          </div>
+        `);
+      },
+      submitGroupDM() {
+        const name = document.getElementById('group-dm-name').value.trim();
+        if (!name) return;
+        Friends.openDM(name);
+        this.close();
+        Toast.show(`"${name}" guruh chati ochildi`);
+      },
+      openPrompt(title, label, initialValue, onConfirm) {
+        this._promptCb = onConfirm;
+        this.open(`
+          <h3 style="font-size:18px; margin-bottom:12px;">${title}</h3>
+          <div class="form-group">
+            <label class="form-label">${label}</label>
+            <input type="text" id="modal-prompt-input" class="form-input" value="${initialValue.replace(/"/g, '&quot;')}" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn btn-secondary" onclick="Modals.close()">Bekor qilish</button>
+            <button class="btn btn-primary" onclick="const v=document.getElementById('modal-prompt-input').value; Modals.close(); Modals._promptCb(v);">Saqlash</button>
+          </div>
+        `);
+      }
+    };
+
+    const Toast = {
+      show(message) {
+        const stack = document.getElementById('toast-stack');
+        const item = document.createElement('div');
+        item.className = 'toast-item';
+        item.innerHTML = `<i class="ri-checkbox-circle-fill" style="color:var(--status-success); font-size:18px;"></i> <span>${message}</span>`;
+        stack.appendChild(item);
+        setTimeout(() => {
+          item.style.opacity = '0';
+          item.style.transform = 'translateY(8px)';
+          setTimeout(() => item.remove(), 220);
+        }, 3000);
+      }
+    };
+
+    // Bootstrap NEXORA on DOMContentLoaded
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
